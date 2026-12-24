@@ -63,7 +63,7 @@ Check for contributor comments and pull requests (#56, #57, #32 and the new issu
 
 ---
 
-## Session 2026-12-23 (demo blockers, authoritative; branch `fix/demo-blockers`, local, not pushed)
+## Session 2026-12-23 (demo blockers; branch `fix/demo-blockers`, local, not pushed)
 
 - **Fixed:** parallel portal refreshes logging users out (10 s grace window, 409, `V4`, see ADR-005); a backend outage clearing the portal session; reuse detection stalling the DB pool; `render.yaml` giving the portal an unreachable `AUTH_API_URL`; `API_CONTRACT.md` recommending `forward-headers-strategy=framework`, which lets a forged header bypass the rate limits.
 - **Tests:** `mvn clean verify` 78 pass, web 31 pass, lint and build clean (JBR 21, no Docker). **Not run:** the Postgres integration tests, so `V4` has not touched a real PostgreSQL yet; CI does that on the PR. Render is still not provisioned.
@@ -83,7 +83,7 @@ Check for contributor comments and pull requests (#56, #57, #32 and the new issu
 
 ---
 
-## At a glance (2026-11-10 session, authoritative)
+## At a glance (2026-11-10 session, historical)
 
 **Done this session (details in the sections below):** open-source launch prep (SECURITY.md, CONTRIBUTING with DCO, README rewrite, Dependabot/CodeQL/Scorecard/DCO workflows, GitHub settings, branch protection, 7 starter issues) and the **Spring Boot 3.2.5 → 3.5.16 upgrade** (PR #37).
 
