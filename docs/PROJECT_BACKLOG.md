@@ -6,17 +6,22 @@ Items are ordered by priority within each section. Phase 1 is complete; all item
 
 ## Critical
 
-_(Nothing blocking. Phase 1 is complete and stable.)_
+- Render free database expires **2027-01-23**: move or replace it before then
 
 ---
 
 ## High Priority
 
-_(Nothing currently queued — see Medium Priority below.)_
+- Shared rate limit behind a proxy (#32, assigned; ADR-008 in PR #48). Do not promote the live app before this
+- Deploy the Spring Boot 4 build and confirm the Docker image builds
 
 ---
 
 ## Recently Completed
+
+### ✅ First release (2026-12-24)
+- Security headers, redirect hardening, refresh-token purge (#62), Spring Boot 4.2.1, public page, v0.1.0
+- Already in place from earlier work: `@Version` locking on refresh tokens, 15-minute access tokens in `prod`, Postgres Testcontainers tests in CI
 
 ### ✅ PostgreSQL Migration (commit e51d94f)
 - PostgreSQL driver + Flyway in `pom.xml`
@@ -74,14 +79,13 @@ _(Nothing currently queued — see Medium Priority below.)_
 
 ---
 
-## Open-Source Launch (owner actions, not yet done)
+## Open-Source Launch (not yet done)
 
-Tracked in detail in [`docs/OPEN_SOURCE_LAUNCH.md`](OPEN_SOURCE_LAUNCH.md).
-- Enable private vulnerability reporting and Discussions; set repo description and topics; create labels; branch protection
-- Push the branch and confirm the four workflows run green (they have never executed)
-- Create the starter issues; decide what to do with internal-looking files (`docs/AGENT_REWARDS.md`, `DOCUMENTATION_COMPLETE.md`, etc.)
-- Run the niche comparison before any public launch post
-- Run `mvn -Pintegration-test verify` once on a Docker machine
+Tracked in [`docs/OPEN_SOURCE_LAUNCH.md`](OPEN_SOURCE_LAUNCH.md).
+- Submit the sitemap in Google Search Console (owner)
+- Pin a contributor discussion; verify the quick start from a clean clone on another machine
+- Run the niche comparison before any post that compares projects
+- Decide what to do with internal-looking files (`docs/AGENT_REWARDS.md`, `DOCUMENTATION_COMPLETE.md`, etc.)
 
 ---
 
@@ -96,19 +100,6 @@ Tracked in detail in [`docs/OPEN_SOURCE_LAUNCH.md`](OPEN_SOURCE_LAUNCH.md).
 - On logout or password change, add JWT `jti` (JWT ID) to a short-TTL denylist (Redis or DB)
 - `JwtAuthenticationFilter` checks denylist before accepting token
 - Required for security-sensitive deployments
-
-### Concurrent Refresh Race Condition
-- Documented limitation in ADR-005: concurrent refresh with the same token under READ_COMMITTED isolation can both succeed
-- Mitigation: `@Version` optimistic locking on `RefreshToken`
-- Low priority — risk is negligible at current scale
-
-### Production Access Token TTL
-- Access tokens default to 1 hour (`app.jwt.expiration-ms=3600000`)
-- With refresh tokens deployed, production should reduce this to 15 minutes (`900000`) — pure env config change
-
-### PostgreSQL Testcontainers
-- Replace H2-only test profile with Testcontainers-backed PostgreSQL integration tests
-- Validates Flyway migrations (`V1`, `V2`) against the real production engine
 
 ---
 

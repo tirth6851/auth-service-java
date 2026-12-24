@@ -1,22 +1,55 @@
 # Session Handoff
 
-**Last updated**: 2026-12-24 (Spring Boot 4.2.1 and the public page merged; v0.1.0 released)
+**Last updated**: 2026-12-24 (end of day: v0.1.0 released, Spring Boot 4.2.1 on `main`, contributor outreach started)
 **Branch**: `main`. `Java auth open source growth.md` is the user's private research note, **untracked on purpose, never stage it**.
-**Tests**: **84 backend tests** (`mvn test`) and **42 web tests** (`cd web && npm test`) pass locally; web lint and build clean. The Docker-gated Postgres tests were not run locally; CI runs them. The web portal still has no end-to-end tests.
-**Current goal**: turn the project into a healthy open-source project (`docs/OPEN_SOURCE_LAUNCH.md`). Repo files, GitHub settings, branch protection, starter issues, CI, the Spring Boot upgrade, and four outside-contributor PRs are done. Remaining: PR #14, the Best Practices badge, the niche comparison, and the launch itself.
+**Tests**: **84 backend tests** and **42 web tests**. CI, CodeQL, Scorecard and Pages were green on `7d5647a`; CI includes the PostgreSQL job. The web portal has no end-to-end tests.
+**Current goal**: a healthy open-source project that contributors and search tools can find. Now mostly waiting for contributors.
 
 ---
 
-## Session 2026-12-24 (security headers, token purge, contributor issues)
+## Session 2026-12-24 (authoritative)
 
-- **Deployed:** PR #65 is merged and both services are live on Render (free plan; the database expires 2027-01-23; merges do not auto-deploy).
-- **Added:** the backend sends HSTS on every response (without `includeSubDomains`) and the portal sends frame, content-type, referrer and HSTS headers. Forwarded headers are still ignored. The portal also has a small hardening of the post-login redirect.
-- **Also added:** scheduled deletion of old refresh tokens (#62), with migration `V5`. CI applies `V5` on PostgreSQL but does not run the delete query there.
-- **Issues:** #66 to #77 filed for contributors. #56 (harsh25519), #57 (Siddardha-CH) and #32 (Contributerr27, PR #48 needs changes) are assigned; do not write their code.
-- **Spring Boot:** upgraded to 4.2.1 (D-013, PR #78); CI passed, including Postgres. The Docker image build has not been run. Before deploying it, make sure `SERVER_FORWARD_HEADERS_STRATEGY` is not set on the host; the property was renamed.
-- **Deployed:** both services were deployed by hand from `main` at `8dd7a81`; the new headers were confirmed live.
-- **Released:** public page https://tirth6851.github.io/auth-service-java/ (PR #79), release v0.1.0, repository homepage set.
-- **Next:** deploy Boot 4 by hand when wanted and watch the first Docker build; submit the sitemap in Google Search Console (owner); review contributor PRs; act on the Render database before it expires on 2027-01-23. Do not promote the project before #32 is fixed.
+### Completed
+- Spoofable forwarded headers closed (PR #65); both services first went live on Render.
+- HSTS from the backend and security headers from the portal; post-login redirect hardened.
+- Scheduled purge of refresh tokens expired for longer than one token lifetime (#62, migration `V5`).
+- Spring Boot 3.5.16 to **4.2.1** with springdoc 3.3.1, Java 17 unchanged (PR #78, D-013).
+- Public page https://tirth6851.github.io/auth-service-java/ (PR #79), release **v0.1.0**, repository homepage set.
+- Contributor issues #66 to #77; topics `good-first-issue` and `help-wanted`.
+- Outreach: contributor call posted on DEV, project added to CodeTriage, listing request sent to Up For Grabs (up-for-grabs/up-for-grabs.net#6826, open when checked).
+
+### Files changed
+| Group | Files |
+|-------|-------|
+| Source | `SecurityConfig`, `SchedulingConfig`, `RefreshTokenPurgeService`, `RefreshTokenRepository`, `application.properties`, `V5` migration, plus the Boot 4 changes in PR #78 |
+| Web | `next.config.ts`, `components/auth-form.tsx`, `lib/safe-next-path.ts` |
+| Tests | `SecurityHeadersTest`, `RefreshTokenPurgeServiceTest`, `safe-next-path.test.ts` |
+| Site and docs | `site/`, `.github/workflows/pages.yml`, `CHANGELOG.md`, `README.md`, ADR-005, `docs/` |
+
+### Key decisions
+- Purge keeps rows one lifetime past expiry, so replaying a recently expired token is still detected.
+- HSTS is sent on every response, because the app ignores forwarded headers and cannot tell it is behind HTTPS.
+- #32 stays with its assigned contributor.
+- Boot 4.2 rather than 4.0, because 4.0 support ends first.
+
+### What is deployed
+- Render runs `main` at `8dd7a81` (Spring Boot 3.5). **Boot 4 is not deployed**, and merging does not deploy.
+- Before deploying Boot 4: make sure `SERVER_FORWARD_HEADERS_STRATEGY` is not set on the host (the property was renamed). The Docker image has not been built with Boot 4 yet.
+
+### Known gaps (do NOT invent these)
+No password reset, email verification, sessions or devices API, roles, audit logging, access-token revocation or shared rate-limit store.
+
+### Open risks and TODOs
+- The Render free database **expires 2027-01-23**.
+- Rate limits are shared behind a proxy (#32; PR #48 still needs changes).
+- GitHub shows one open dependency alert with no fixed version when checked; see the Security tab.
+- The purge delete query has not been run against PostgreSQL in CI.
+- Dependabot PR #80 (Actions group) is open; dependency updates are discussed before merging.
+- Launch gates in `docs/OPEN_SOURCE_LAUNCH.md` are not all met, and the niche comparison is not done.
+- PR #14 (the unexplained scoped API keys draft) is closed on GitHub.
+
+### Exact next step
+Check for contributor comments and pull requests (#56, #57, #32 and the new issues) and reply within 3 business days. Then, when the owner wants it, deploy Boot 4 and watch the first Docker build. Owner actions: submit the sitemap in Google Search Console, post on Reddit or LinkedIn, decide on the database before it expires.
 
 ---
 
@@ -26,7 +59,7 @@
 - **Tests:** `mvn clean verify` 79 pass. The Docker-gated Postgres tests and the web tests were not run locally (no web change).
 - **Side effect:** on those platforms behind a TLS proxy, the app no longer sees requests as HTTPS, so it stops sending HSTS itself. (Addressed on `fix/security-headers`.)
 - **Also today:** #56 and #57 assigned to contributors. PR #48 (ADR-008) still needs changes.
-- **Next:** open the PR for this branch, merge when CI is green.
+- **Next:** ⚠️ superseded, merged as PR #65.
 
 ---
 
@@ -249,6 +282,8 @@ Several prior sessions had left valuable, tested work stranded in unmerged branc
 
 ---
 
+> ⚠️ **Historical from here to the New Session Prompt** (June 2026 state).
+
 ## Outstanding Risks or Blockers
 
 - ⚠️ **Concurrent refresh race condition** — documented in ADR-005 (refresh tokens); acceptable for current scale, `@Version` optimistic locking is the future mitigation
@@ -307,33 +342,13 @@ This session's job was reconciliation, not new features: merged PR #10 (refresh 
 
 ## 🔖 New Session Prompt (ready to paste)
 
-> Continue the Java Auth Service project (open-source launch). Work from `main` (`a20dd66` or later); there
-> is no long-lived feature branch. This is the authoritative starting state; do not re-derive it.
->
-> **Read first, in order:** `CLAUDE.md`, this `docs/HANDOFF.md`'s top section (everything below the
-> "Third follow-up" section's "Exact next step" is history), `docs/OPEN_SOURCE_LAUNCH.md`, and
-> `docs/PROJECT_DECISIONS.md` D-011 (open-source terms) and D-012 (Spring Boot upgrade).
->
-> **State (done, do NOT redo):** Backend is on **Spring Boot 3.5.16 / Java 17**, JJWT 0.13.0, springdoc
-> 2.10.0, Flyway 11.7.2 (+ `flyway-database-postgresql`), Testcontainers 1.21.4 (Boot-managed). 72 backend
-> tests pass (`mvn clean test`; use IntelliJ's JBR 21 + bundled Maven, NOT system JDK 24), and 3 Postgres
-> Testcontainers tests pass in CI. Open-source repo files, `SECURITY.md`, DCO, Dependabot (major bumps
-> ignored), CodeQL, Scorecard, GitHub settings, labels, starter issues #26-#32, and branch protection on
-> `main` are all done. CI jobs (all required checks): `Build and Test`, `Postgres Integration`, `Web Build`,
-> both CodeQL `Analyze` jobs, `Signed-off-by check`. Branch protection has `enforce_admins=false`, so the
-> owner can still push directly; prefer PRs for code changes. Use `git commit -s` on every commit.
->
-> **Do NOT:** stage or move `Java auth open source growth.md` (the user's private research, untracked on
-> purpose); remove internal-looking files (`docs/AGENT_REWARDS.md`, `DOCUMENTATION_COMPLETE.md`,
-> `CLAUDE*.md`) without asking; make comparative or niche claims about other auth projects (the overlap check
-> is not done); invent password reset, email verification, RBAC, sessions API, audit logging, or token
-> revocation; merge dependency PRs without discussion (`MISSION_CONTROL.md`); touch PR #14 (scoped API keys,
-> unexplained) without asking.
->
-> **Known caveats:** rate limiting keys on `getRemoteAddr()`, so behind a reverse proxy all clients share one
-> bucket (documented; starter issue #32 needs an ADR); `Bandwidth.classic`/`Refill` are deprecated in Bucket4j
-> 8.10; the Docker Compose quick start and the Dockerfile build image were never exercised on Boot 3.5; the
-> web portal has no runtime tests (CI only lints and builds it); the Render services were never provisioned.
->
-> **What to do next:** (1) Watch for the contributor `Contributerr27`'s next pick (only #30 and #32 are open; #26, #28, #29 and #31 are merged) and assign it; consider adding more good-first-issues. Ask the user about PR #14. Dependabot will re-propose Maven updates (for example Bucket4j); do not merge them without discussion. (2) Remaining launch work: Best Practices badge, the niche comparison, then the launch posts. Run `/handoff` before
-> stopping.
+> Continue the Java auth service, an open-source project with release v0.1.0 out. Work from `main`.
+> **Read first:** `CLAUDE.md`, the top of `docs/HANDOFF.md` (down to the first older session), then
+> `docs/PROJECT_DECISIONS.md` D-011 and D-013.
+> **State:** Spring Boot 4.2.1 / Java 17, 84 backend and 42 web tests, public page live. Render still runs
+> the Spring Boot 3.5 build at `8dd7a81`.
+> **Do NOT:** stage `Java auth open source growth.md`; write code for #32, #56 or #57 (assigned); make
+> comparison claims about other projects; merge dependency PRs without discussion; push to `main`, deploy
+> or post publicly without the owner asking.
+> **Next:** check contributor activity and reply; then deploy Boot 4 if the owner asks. The free database
+> expires 2027-01-23. Commit with `git commit -s`.

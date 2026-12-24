@@ -53,10 +53,10 @@
 
 ## Current Project State
 
-**Phase 1 Status**: Complete  
-**Main branch**: Clean, all tests passing  
-**Latest work**: [Check docs/HANDOFF.md for most recent session]  
-**No active blockers**: [Update HANDOFF.md if you discover any]
+**Release**: v0.1.0 (2026-12-24)  
+**Main branch**: Spring Boot 4.2.1, all tests passing  
+**Latest work**: see the top of docs/HANDOFF.md  
+**Watch**: the hosted database expires 2027-01-23; rate limiting behind a proxy is open (#32)
 
 ---
 

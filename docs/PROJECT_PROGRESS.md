@@ -2,8 +2,7 @@
 
 ## Current Status
 
-**Phase 1 — Complete and stable. Phase 2/3 features (refresh tokens, CORS, OpenAPI, /auth/me, rate limiting) merged to `main`.**
-See "Latest Metrics" below for current test count. `main` branch is green.
+**v0.1.0 released (2026-12-24). On Spring Boot 4.2.1; CI green on `main`.** See "Latest Metrics" below.
 
 ## Milestone History
 
@@ -143,22 +142,29 @@ See "Latest Metrics" below for current test count. `main` branch is green.
 - Verified with `mvn clean test` (72/72), `spring-boot-properties-migrator` (no renamed properties), and a manual end-to-end run of the packaged app
 - Supersedes Dependabot #35
 
-## Latest Metrics (2026-11-10)
+### Milestone 17 — First release (2026-12-24, PRs #65, #78, #79)
+- Forwarded headers ignored by default; security headers on backend and portal; post-login redirect hardened
+- Scheduled purge of long-expired refresh tokens (#62, `V5`)
+- Spring Boot 4.2.1 upgrade (D-013)
+- Public page on GitHub Pages, `CHANGELOG.md`, release v0.1.0
+- Deployed to Render at `8dd7a81` (before the Boot 4 upgrade)
+
+## Latest Metrics (2026-12-24)
 
 | Metric | Value |
 |--------|-------|
-| Test count | 72 default (H2) + 3 Postgres Testcontainers = 75, 0 failures. Default suite re-run locally on Boot 3.5.16; the 3 Postgres tests run in CI (`Postgres Integration`) |
-| Build status | CI green on `main` (`14aa202`): Build and Test, Postgres Integration, Web Build, CodeQL, Scorecard |
-| Branch | `main` at `14aa202` |
-| Open PRs | #14 (scoped API keys, unexplained), #23, #33, #34, #36 (Dependabot, not merged) |
-| Phase | 3 — Open-source launch prep: repo files, settings, protection, starter issues, and Boot 3.5 upgrade done; badges, niche comparison, and launch posts remain (see `docs/OPEN_SOURCE_LAUNCH.md`) |
-
-<!-- Prior metrics (2026-07-25): test count 72 on claude/auth-portal-m1; 2026-06-30: 68 -->
+| Tests | 84 backend (H2), 42 web; Postgres Testcontainers tests run in CI |
+| Build status | CI, CodeQL, Scorecard and Pages green on `7d5647a` |
+| Open PRs when checked | #48 (ADR-008), #80 (Dependabot) |
+| Phase | Open source: first release out, gathering contributors |
 
 ## Recent PR History
 
 | PR | Title | Status |
 |----|-------|--------|
+| #79 | Public project page and 0.1.0 release notes | Merged 2026-12-24 |
+| #78 | Upgrade to Spring Boot 4.2.1 | Merged 2026-12-24 |
+| #65 | Ignore forwarded headers so rate limits hold on cloud platforms | Merged 2026-12-24 |
 | #15 | Claude/auth portal m1 (Portal M1, signup rate limit, Testcontainers test, render.yaml) | Merged |
 | #10 | feat: refresh tokens, logout, CORS, and actuator security | Merged 2026-06-30 |
 | #9 | security: harden Dockerfile, frame options, and docker-compose secret handling | Merged 2026-06-19 |
