@@ -41,5 +41,19 @@ services:
       retries: 3
       start_period: 10s
 
+  portal-app:
+    build:
+      context: ./web
+      dockerfile: ./Dockerfile
+    container_name: portal-app
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET}
+      AUTH_API_URL: ${AUTH_API_URL:-http://app:8080}
+    ports:
+      - "3000:3000"
+    depends_on:
+      app:
+        condition: service_healthy
+
 volumes:
   postgres_data:

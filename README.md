@@ -88,20 +88,45 @@ To use the in-memory database console during development, run with `--spring.pro
 `/h2-console` (JDBC URL `jdbc:h2:mem:authdb`, user `sa`, blank password). It is disabled by default and
 must never be enabled on a shared or internet-facing host.
 
-### Run it with Docker Compose (PostgreSQL)
+### Run it with Docker Compose (PostgreSQL + Web Portal)
+
+Requires Docker and Docker Compose.
 
 ```bash
 cp .env.example .env
-# edit .env and set JWT_SECRET to a real secret:  openssl rand -base64 48
+# Edit .env and set JWT_SECRET and SESSION_SECRET to independent secrets.
+# Generate each secret separately with: openssl rand -hex 32
 docker compose up --build
 ```
 
-This starts PostgreSQL 16 and the service with the `prod` profile (Flyway migrations on, Swagger off).
+This starts three services:
+
+| Service | URL / Port |
+|---------|------------|
+| Next.js web portal | http://localhost:3000 |
+| Spring Boot API | http://localhost:8080 |
+| PostgreSQL 16 | 5432 |
+
+The backend runs with the `prod` profile (Flyway migrations on, Swagger off).
+The portal connects to the backend through Docker's internal network.
+By default, `AUTH_API_URL` is set to `http://app:8080`. To use a different
+backend, override `AUTH_API_URL` in the root `.env` file.
+
+To stop all services:
+
+```bash
+docker compose down
+```
 
 ### Run the web portal
 
 The portal in [`web/`](web/) is a Next.js app that talks to the service through server-side routes only;
-the browser never sees the refresh token. Setup is in [`web/README.md`](web/README.md).
+the browser never sees the refresh token.
+
+If using docker compose the portal will start automatically and will be available at
+`http://localhost:3000`.
+
+Setup is in [`web/README.md`](web/README.md).
 
 ### Deploy
 
@@ -117,6 +142,8 @@ Secrets and environment-specific values come from environment variables. Default
 | Setting | Default | Notes |
 |---------|---------|-------|
 | `JWT_SECRET` | **required** | HS256 signing secret, minimum 32 characters. The app fails fast at startup without it. Generate with `openssl rand -base64 48`. |
+| `SESSION_SECRET` | **required for the portal** | Session cookie encryption secret, minimum 32 characters. Generate with `openssl rand -hex 32`. |
+| `AUTH_API_URL` | `http://app:8080` (Docker Compose) | Backend URL used by the portal's server-side routes. Can be overridden in `.env`. |
 | `SPRING_PROFILES_ACTIVE` | none | `dev` enables the H2 console; `prod` uses PostgreSQL and Flyway. |
 | `POSTGRES_JDBC_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | none | Required in the `prod` profile. |
 | `HIKARI_MAX_POOL_SIZE` | `5` (`prod` only) | Maximum HikariCP connections per application instance. |
