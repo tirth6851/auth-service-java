@@ -13,7 +13,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Auth Platform",
+  title: {
+    default: "Auth Platform",
+    template: "%s · Auth Platform",
+  },
   description: "Account portal for the Java auth service",
 };
 
