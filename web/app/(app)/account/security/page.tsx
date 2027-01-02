@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+
+export const metadata: Metadata = {
+  title: "Security",
+};
 
 export default function SecurityPlaceholderPage() {
   return (
